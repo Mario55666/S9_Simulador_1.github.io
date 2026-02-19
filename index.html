@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semiótica Visual — Logos con Doble Lectura</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,600;0,700;0,900;1,700&family=Space+Mono:wght@400;700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --negro:   #030508;
+    --gris1:   #121820;
+    --gris2:   #1a2230;
+    --azul:    #0077cc;
+    --azul2:   #0099ee;
+    --azul3:   #33bbff;
+    --blanco:  #eef4fa;
+    --verde:   #32a05a;
+    --verde2:  #50d080;
+    --oro:     #d4a020;
+    --oro2:    #f0c060;
+    --card-bg: rgba(3,5,8,0.97);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--negro); color: var(--blanco); font-family: "Raleway", sans-serif; min-height: 100vh; overflow-x: hidden; }
+  .bg-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; background: radial-gradient(ellipse at 15% 20%, rgba(0,119,204,0.08) 0%, transparent 55%), radial-gradient(ellipse at 85% 75%, rgba(50,160,90,0.05) 0%, transparent 50%), #030508; }
+
+  /* HEADER */
+  header { position:relative; z-index:10; text-align:center; padding:56px 20px 28px; border-bottom:1px solid rgba(0,119,204,0.1); }
+  .sup-label { font-family:"Space Mono",monospace; font-size:.58rem; letter-spacing:.5em; color:var(--azul2); text-transform:uppercase; margin-bottom:14px; opacity:0; animation:fadeUp .8s ease .2s forwards; }
+  header h1 { font-family:"Barlow",sans-serif; font-size:clamp(2.4rem,7vw,6.5rem); font-weight:900; font-style:italic; text-transform:uppercase; color:var(--blanco); line-height:.92; opacity:0; animation:fadeUp .8s ease .4s forwards; }
+  .header-accent { color:var(--azul3); }
+  .header-sub { font-family:"Barlow",sans-serif; font-size:clamp(.85rem,1.8vw,1.1rem); font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:rgba(238,244,250,.28); margin-top:14px; opacity:0; animation:fadeUp .8s ease .6s forwards; }
+  .header-sub em { color:var(--azul2); font-style:normal; }
+  .header-line { width:48px; height:3px; background:linear-gradient(to right,var(--azul),var(--azul3)); margin:16px auto 0; border-radius:3px; opacity:0; animation:fadeUp .8s ease .7s forwards; }
+
+  /* STUDENT BAR */
+  .student-bar { position:relative; z-index:5; max-width:1360px; margin:24px auto 0; padding:0 24px; animation:fadeUp .8s ease .7s both; }
+  .student-card { background:var(--gris1); border:1px solid rgba(0,119,204,.1); border-left:3px solid var(--azul); border-radius:4px; padding:15px 22px; display:flex; align-items:center; flex-wrap:wrap; gap:18px; }
+  .student-avatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--azul),var(--negro)); border:2px solid rgba(0,119,204,.35); display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+  .s-info { flex:1; }
+  .s-label { font-family:"Space Mono",monospace; font-size:.52rem; letter-spacing:.28em; color:var(--azul2); text-transform:uppercase; margin-bottom:3px; }
+  .s-name  { font-family:"Barlow",sans-serif; font-size:1.15rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:2px; }
+  .s-email { font-family:"Space Mono",monospace; font-size:.62rem; color:rgba(238,244,250,.3); }
+  .student-meta { font-family:"Space Mono",monospace; font-size:.52rem; color:rgba(238,244,250,.18); text-align:right; line-height:1.8; margin-left:auto; }
+
+  /* MODAL */
+  #regModal { position:fixed; inset:0; z-index:9999; background:rgba(1,2,4,.97); display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(14px); }
+  .modal-box { background:var(--gris1); border:1px solid rgba(0,119,204,.18); border-top:3px solid var(--azul); border-radius:4px; padding:40px; max-width:420px; width:100%; box-shadow:0 40px 100px rgba(0,0,0,.92); animation:fadeUp .5s ease; }
+  .m-tag { font-family:"Space Mono",monospace; font-size:.52rem; letter-spacing:.34em; color:var(--azul2); text-transform:uppercase; margin-bottom:12px; }
+  .modal-box h2 { font-family:"Barlow",sans-serif; font-size:2.5rem; font-weight:900; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:6px; }
+  .modal-box p  { font-size:.78rem; color:rgba(238,244,250,.38); margin-bottom:26px; line-height:1.65; }
+  .m-field { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+  .m-field label { font-family:"Space Mono",monospace; font-size:.5rem; letter-spacing:.2em; color:rgba(238,244,250,.4); text-transform:uppercase; }
+  .m-field input { background:var(--gris2); border:1px solid rgba(0,119,204,.14); border-radius:3px; padding:12px 14px; font-size:.84rem; color:var(--blanco); font-family:"Raleway",sans-serif; outline:none; transition:border-color .22s; }
+  .m-field input:focus { border-color:rgba(0,153,238,.5); }
+  .m-field input::placeholder { color:rgba(238,244,250,.15); }
+  .m-error { font-size:.72rem; color:rgba(220,80,60,.9); margin-bottom:12px; padding:8px 12px; background:rgba(100,20,10,.12); border:1px solid rgba(100,20,10,.22); border-radius:3px; display:none; }
+  .btn-modal { width:100%; padding:14px; background:var(--azul); border:none; border-radius:3px; font-family:"Barlow",sans-serif; font-size:1.1rem; font-weight:900; font-style:italic; letter-spacing:.08em; text-transform:uppercase; color:var(--blanco); cursor:pointer; transition:all .22s; }
+  .btn-modal:hover { background:var(--azul2); transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,119,204,.35); }
+
+  /* MAIN */
+  .main-wrap { position:relative; z-index:5; max-width:1360px; margin:32px auto; padding:0 24px; }
+
+  /* THEORY */
+  .theory-block { background:var(--gris1); border:1px solid rgba(0,119,204,.12); border-top:3px solid var(--azul); border-radius:4px; padding:30px; margin-bottom:36px; animation:fadeUp .8s ease .8s both; }
+  .tag { font-family:"Space Mono",monospace; font-size:.52rem; letter-spacing:.38em; color:var(--azul2); text-transform:uppercase; margin-bottom:12px; }
+  .theory-block h2 { font-family:"Barlow",sans-serif; font-size:1.9rem; font-weight:900; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:14px; }
+  .theory-block p { font-size:.85rem; line-height:1.84; color:rgba(238,244,250,.68); margin-bottom:12px; }
+  .triadic-legend { display:flex; flex-wrap:wrap; gap:10px; margin:20px 0 6px; }
+  .tleg { display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:30px; font-family:"Space Mono",monospace; font-size:.56rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; }
+  .tleg-r  { background:rgba(0,119,204,.12);  border:1.5px solid rgba(0,119,204,.35);  color:var(--azul3); }
+  .tleg-oi { background:rgba(50,160,90,.1);   border:1.5px solid rgba(50,160,90,.35);  color:var(--verde2); }
+  .tleg-oe { background:rgba(212,160,32,.1);  border:1.5px solid rgba(212,160,32,.35); color:var(--oro2); }
+  .tleg-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .dot-r  { background:var(--azul3); }
+  .dot-oi { background:var(--verde2); }
+  .dot-oe { background:var(--oro2); }
+  .peirce-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
+  @media (max-width:680px) { .peirce-grid { grid-template-columns:1fr; } }
+  .peirce-card { background:rgba(0,119,204,.05); border:1px solid rgba(0,119,204,.13); border-radius:4px; padding:18px; }
+  .pc-icon { font-size:1.6rem; margin-bottom:8px; }
+  .peirce-card h4 { font-family:"Barlow",sans-serif; font-size:1.05rem; font-weight:900; font-style:italic; text-transform:uppercase; color:var(--azul3); margin-bottom:6px; }
+  .peirce-card p  { font-size:.74rem; line-height:1.65; color:rgba(238,244,250,.52); }
+  .pc-ex { font-family:"Space Mono",monospace; font-size:.56rem; color:rgba(0,153,238,.65); margin-top:6px; }
+
+  /* SCORE */
+  .score-bar-wrap { background:var(--gris1); border:1px solid rgba(0,119,204,.1); border-radius:4px; padding:14px 18px; display:flex; align-items:center; gap:14px; margin-bottom:32px; animation:fadeUp .8s ease 1s both; }
+  .score-label { font-family:"Space Mono",monospace; font-size:.53rem; letter-spacing:.22em; color:var(--azul2); text-transform:uppercase; white-space:nowrap; }
+  .score-track { flex:1; height:4px; background:rgba(255,255,255,.05); border-radius:5px; overflow:hidden; }
+  .score-fill  { height:100%; background:linear-gradient(to right,var(--azul),var(--azul3)); border-radius:5px; width:0%; transition:width .9s cubic-bezier(.16,1,.3,1); }
+  .score-num   { font-family:"Space Mono",monospace; font-size:.68rem; color:var(--blanco); white-space:nowrap; }
+
+  /* SECTION TITLE */
+  .section-title { font-family:"Space Mono",monospace; font-size:.52rem; letter-spacing:.38em; color:var(--azul2); text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:12px; }
+  .section-title::after { content:""; flex:1; height:1px; background:linear-gradient(to right,rgba(0,119,204,.3),transparent); }
+
+  /* LOGO CASE */
+  .logo-case { margin-bottom:52px; animation:fadeUp .8s ease 1s both; }
+  .case-header { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+  .case-num { font-family:"Barlow",sans-serif; font-size:4rem; font-weight:900; font-style:italic; color:rgba(0,119,204,.15); line-height:1; flex-shrink:0; }
+  .case-titles h2 { font-family:"Barlow",sans-serif; font-size:1.7rem; font-weight:900; font-style:italic; text-transform:uppercase; color:var(--blanco); line-height:1.1; }
+  .case-sub { font-size:.78rem; font-style:italic; color:rgba(238,244,250,.38); margin-top:4px; border-left:2px solid rgba(0,119,204,.3); padding-left:10px; }
+
+  /* CASE BODY */
+  .case-body { display:grid; grid-template-columns:1fr 1fr; gap:0; background:var(--gris1); border:1px solid rgba(0,119,204,.1); border-radius:6px; overflow:hidden; }
+  @media (max-width:900px) { .case-body { grid-template-columns:1fr; } }
+
+  /* IMAGE ZONE */
+  .img-zone { position:relative; padding:28px; display:flex; flex-direction:column; align-items:center; border-right:1px solid rgba(0,119,204,.08); }
+  @media (max-width:900px) { .img-zone { border-right:none; border-bottom:1px solid rgba(0,119,204,.08); } }
+  .img-frame { position:relative; width:100%; max-width:420px; }
+  .img-frame img { width:100%; display:block; border-radius:5px; box-shadow:0 22px 70px rgba(0,0,0,.65); user-select:none; }
+
+  /* HOTSPOT */
+  .hs {
+    position:absolute; transform:translate(-50%,-50%);
+    width:40px; height:40px; border-radius:50%; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; z-index:20;
+    transition:transform .2s ease;
+  }
+  .hs:hover { transform:translate(-50%,-50%) scale(1.18); }
+  .hs::before { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid currentColor; animation:ring 2.4s ease-in-out infinite; opacity:.8; }
+  .hs::after  { content:""; position:absolute; inset:5px; border-radius:50%; border:1.5px solid currentColor; animation:ring 2.4s ease-in-out infinite .5s; opacity:.5; }
+  .hs-core { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:"Space Mono",monospace; font-size:.55rem; font-weight:700; color:#fff; position:relative; z-index:2; box-shadow:0 3px 14px rgba(0,0,0,.7); text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  .hs-r  { color:var(--azul3); }  .hs-r  .hs-core { background:var(--azul);  border:1.5px solid var(--azul3); }
+  .hs-oi { color:var(--verde2); } .hs-oi .hs-core { background:var(--verde); border:1.5px solid var(--verde2); }
+  .hs-oe { color:var(--oro2); }   .hs-oe .hs-core { background:var(--oro);   border:1.5px solid var(--oro2); }
+  .hs-n  { color:rgba(238,244,250,.5); } .hs-n .hs-core { background:rgba(20,30,45,.9); border:1.5px solid rgba(238,244,250,.3); }
+
+  /* TOOLTIP */
+  .hs-tip {
+    position:absolute; pointer-events:none; opacity:0;
+    background:var(--card-bg); border:1px solid rgba(255,255,255,.1);
+    border-radius:8px; padding:14px 16px; min-width:220px; max-width:262px;
+    z-index:200; backdrop-filter:blur(18px); text-align:left;
+    box-shadow:0 20px 60px rgba(0,0,0,.9);
+    transition:opacity .22s, transform .22s;
+    left:50%; bottom:calc(100% + 14px);
+    transform:translateX(-50%) translateY(8px);
+  }
+  .hs:hover .hs-tip { opacity:1; transform:translateX(-50%) translateY(0); }
+  .tip-down .hs-tip { bottom:auto; top:calc(100% + 14px); transform:translateX(-50%) translateY(-8px); }
+  .tip-down:hover .hs-tip { transform:translateX(-50%) translateY(0); }
+  .tip-left .hs-tip { left:auto; right:calc(100% + 14px); bottom:50%; transform:translateY(50%) translateX(-8px); }
+  .tip-left:hover .hs-tip { transform:translateY(50%) translateX(0); }
+  .tip-right .hs-tip { left:calc(100% + 14px); right:auto; bottom:50%; transform:translateY(50%) translateX(8px); }
+  .tip-right:hover .hs-tip { transform:translateY(50%) translateX(0); }
+  .tip-tag { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.2em; text-transform:uppercase; margin-bottom:5px; font-weight:700; }
+  .tip-r  .tip-tag { color:var(--azul3); }
+  .tip-oi .tip-tag { color:var(--verde2); }
+  .tip-oe .tip-tag { color:var(--oro2); }
+  .tip-n  .tip-tag { color:rgba(238,244,250,.5); }
+  .hs-tip h5 { font-family:"Barlow",sans-serif; font-size:.94rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:5px; }
+  .hs-tip p  { font-size:.71rem; line-height:1.65; color:rgba(238,244,250,.58); }
+
+  /* IMAGE LEGEND */
+  .img-legend { margin-top:14px; display:flex; flex-wrap:wrap; gap:7px; justify-content:center; max-width:420px; }
+  .il { display:flex; align-items:center; gap:6px; font-family:"Space Mono",monospace; font-size:.52rem; color:rgba(238,244,250,.36); }
+  .il-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+  /* ANALYSIS PANEL */
+  .analysis-panel { padding:26px; display:flex; flex-direction:column; gap:20px; }
+
+  /* TRIADIC ROW */
+  .triadic-row { display:flex; flex-direction:column; gap:7px; }
+  .ti { display:grid; grid-template-columns:108px 1fr; gap:10px; align-items:start; padding:11px 12px; background:rgba(255,255,255,.016); border:1px solid rgba(0,119,204,.07); border-radius:3px; }
+  .ti-label { font-family:"Space Mono",monospace; font-size:.54rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding-top:2px; line-height:1.5; }
+  .ti-r  { color:var(--azul3); }
+  .ti-oi { color:var(--verde2); }
+  .ti-oe { color:var(--oro2); }
+  .ti-in { color:rgba(238,244,250,.45); }
+  .ti-val { font-size:.78rem; line-height:1.65; color:rgba(238,244,250,.62); }
+
+  /* PEIRCE TYPE TAGS */
+  .ptags { display:flex; flex-wrap:wrap; gap:6px; }
+  .ptag { padding:4px 11px; border-radius:20px; font-family:"Space Mono",monospace; font-size:.52rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; }
+  .ptag-i { background:rgba(50,160,90,.11); border:1px solid rgba(50,160,90,.3); color:#90dca8; }
+  .ptag-x { background:rgba(212,160,32,.1); border:1px solid rgba(212,160,32,.3); color:var(--oro2); }
+  .ptag-s { background:rgba(0,119,204,.11); border:1px solid rgba(0,119,204,.3); color:var(--azul3); }
+
+  /* QUIZ */
+  .quiz-block { background:rgba(0,0,0,.2); border:1px solid rgba(0,119,204,.07); border-radius:4px; padding:18px; }
+  .q-title { font-family:"Space Mono",monospace; font-size:.5rem; letter-spacing:.28em; color:var(--azul2); text-transform:uppercase; margin-bottom:14px; }
+  .quiz-question { background:var(--gris2); border:1px solid rgba(0,119,204,.07); border-radius:4px; padding:16px; margin-bottom:9px; scroll-margin-top:80px; transition:border-color .3s; }
+  .quiz-question.answered { border-color:rgba(0,119,204,.22); }
+  .quiz-q-num { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.22em; color:var(--azul2); text-transform:uppercase; margin-bottom:7px; }
+  .quiz-q-text { font-size:.87rem; font-style:italic; color:var(--blanco); margin-bottom:11px; line-height:1.55; }
+  .quiz-q-text span { color:var(--azul3); font-style:normal; font-weight:700; }
+  .quiz-options { display:flex; flex-direction:column; gap:6px; }
+  .quiz-opt { background:rgba(255,255,255,.017); border:1px solid rgba(0,119,204,.08); border-radius:3px; padding:10px 12px; font-size:.79rem; color:rgba(238,244,250,.62); cursor:pointer; transition:all .22s; display:flex; align-items:flex-start; gap:9px; }
+  .quiz-opt:hover { background:rgba(0,119,204,.07); border-color:rgba(0,119,204,.26); color:var(--blanco); }
+  .quiz-opt.correct   { background:rgba(50,160,90,.1);  border-color:rgba(50,160,90,.32); color:#90dca8; pointer-events:none; }
+  .quiz-opt.incorrect { background:rgba(160,40,30,.1); border-color:rgba(160,40,30,.3);  color:rgba(240,145,125,.9); pointer-events:none; }
+  .quiz-opt.disabled  { pointer-events:none; opacity:.28; }
+  .opt-letter { width:20px; height:20px; border-radius:50%; flex-shrink:0; margin-top:1px; background:rgba(0,119,204,.1); border:1px solid rgba(0,119,204,.22); display:flex; align-items:center; justify-content:center; font-family:"Space Mono",monospace; font-size:.52rem; color:var(--azul2); }
+  .quiz-opt.correct   .opt-letter { background:rgba(50,160,90,.16); border-color:rgba(50,160,90,.36); color:#90dca8; }
+  .quiz-opt.incorrect .opt-letter { background:rgba(160,40,30,.14); border-color:rgba(160,40,30,.3); color:rgba(240,145,125,.85); }
+  .quiz-feedback { margin-top:10px; padding:12px 14px; border-radius:3px; font-size:.77rem; line-height:1.68; display:none; }
+  .quiz-feedback.show { display:block; animation:fadeUp .38s ease; }
+  .quiz-feedback.ok   { background:rgba(50,160,90,.08);  border:1px solid rgba(50,160,90,.2);  color:#90dca8; }
+  .quiz-feedback.fail { background:rgba(160,40,30,.08);  border:1px solid rgba(160,40,30,.18); color:rgba(240,145,125,.9); }
+
+  /* OPEN Q */
+  .open-q { background:var(--gris1); border:1px solid rgba(0,119,204,.1); border-radius:4px; padding:22px; margin-bottom:28px; animation:fadeUp .8s ease 1.6s both; }
+  .oq-label { font-family:"Space Mono",monospace; font-size:.5rem; letter-spacing:.3em; color:var(--azul2); text-transform:uppercase; margin-bottom:10px; }
+  .open-q h4 { font-family:"Barlow",sans-serif; font-size:1.1rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:6px; }
+  .oq-prompt { font-size:.83rem; line-height:1.74; color:rgba(238,244,250,.52); margin-bottom:14px; }
+  .open-q textarea { width:100%; background:var(--gris2); border:1px solid rgba(0,119,204,.1); border-radius:3px; padding:12px 14px; font-size:.83rem; color:var(--blanco); font-family:"Raleway",sans-serif; outline:none; transition:border-color .22s; resize:vertical; min-height:90px; }
+  .open-q textarea:focus { border-color:rgba(0,153,238,.44); }
+  .open-q textarea::placeholder { color:rgba(238,244,250,.14); }
+  .btn-check-open { margin-top:10px; padding:9px 18px; background:rgba(0,119,204,.14); border:1px solid rgba(0,119,204,.28); border-radius:3px; font-family:"Barlow",sans-serif; font-size:.9rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--azul3); cursor:pointer; transition:all .22s; letter-spacing:.05em; }
+  .btn-check-open:hover { background:rgba(0,119,204,.24); transform:translateY(-2px); }
+  .open-fb { margin-top:12px; padding:16px; border-radius:3px; font-size:.8rem; line-height:1.72; display:none; }
+  .open-fb.show { display:block; animation:fadeUp .38s ease; background:rgba(0,119,204,.06); border:1px solid rgba(0,119,204,.18); color:rgba(238,244,250,.72); }
+  .open-fb .fb-title { font-family:"Space Mono",monospace; font-size:.52rem; letter-spacing:.2em; color:var(--azul3); text-transform:uppercase; margin-bottom:10px; }
+
+  /* SEND */
+  .send-section { background:var(--gris1); border:1px solid rgba(0,119,204,.12); border-radius:4px; padding:28px; animation:fadeUp .8s ease 1.8s both; margin-bottom:28px; }
+  .send-section h3 { font-family:"Barlow",sans-serif; font-size:1.4rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:16px; }
+  .send-field { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+  .send-field label { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.2em; color:rgba(238,244,250,.35); text-transform:uppercase; }
+  .send-field input, .send-field textarea { background:var(--gris2); border:1px solid rgba(0,119,204,.1); border-radius:3px; padding:9px 12px; font-size:.81rem; color:var(--blanco); font-family:"Raleway",sans-serif; outline:none; transition:border-color .22s; }
+  .send-field input:focus, .send-field textarea:focus { border-color:rgba(0,153,238,.44); }
+  .send-field textarea { resize:vertical; min-height:72px; }
+  .send-recipients { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; padding:9px 13px; background:rgba(0,119,204,.06); border:1px solid rgba(0,119,204,.12); border-radius:3px; }
+  .r-label { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.16em; color:var(--azul2); text-transform:uppercase; white-space:nowrap; }
+  .recipient-badge { background:rgba(238,244,250,.06); border:1px solid rgba(238,244,250,.1); border-radius:20px; padding:3px 10px; font-family:"Space Mono",monospace; font-size:.57rem; color:var(--blanco); }
+  .btn-send { width:100%; padding:14px; background:var(--azul); border:none; border-radius:3px; cursor:pointer; font-family:"Barlow",sans-serif; font-size:1.1rem; font-weight:900; font-style:italic; letter-spacing:.08em; text-transform:uppercase; color:var(--blanco); transition:all .25s; }
+  .btn-send:hover { background:var(--azul2); transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,119,204,.35); }
+  .send-status { margin-top:10px; padding:10px 14px; border-radius:3px; font-size:.78rem; text-align:center; display:none; animation:fadeUp .3s ease; }
+  .send-status.ok   { background:rgba(50,160,90,.08); border:1px solid rgba(50,160,90,.2); color:#90dca8; display:block; }
+  .send-status.fail { background:rgba(160,40,30,.08); border:1px solid rgba(160,40,30,.18); color:rgba(240,145,125,.9); display:block; }
+
+  footer { position:relative; z-index:5; text-align:center; padding:26px 20px; border-top:1px solid rgba(0,119,204,.07); margin-top:28px; }
+  footer p { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.2em; color:rgba(238,244,250,.13); text-transform:uppercase; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes ring { 0% { transform:scale(1); opacity:.8; } 100% { transform:scale(2.8); opacity:0; } }
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-thumb { background:rgba(0,119,204,.2); border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+
+<!-- MODAL -->
+<div id="regModal">
+  <div class="modal-box">
+    <div class="m-tag">◆ Registro de estudiante</div>
+    <h2>Semiótica Visual</h2>
+    <p>Análisis de signos y clasificación de Peirce aplicados a logos con doble lectura. Ingresa tus datos para comenzar.</p>
+    <div class="m-field"><label>Nombre completo</label><input id="regName" type="text" placeholder="Ej: María García López"></div>
+    <div class="m-field"><label>Correo electrónico</label><input id="regEmail" type="email" placeholder="Ej: maria.garcia@utp.edu.pe"></div>
+    <div class="m-error" id="regError"></div>
+    <button class="btn-modal" onclick="registerStudent()">Comenzar actividad →</button>
+  </div>
+</div>
+
+<header>
+  <div class="sup-label">Semana 9 · Semiótica Visual · Peirce · Ícono · Índice · Símbolo</div>
+  <h1>Logos con<br><span class="header-accent">Doble Lectura</span></h1>
+  <div class="header-line"></div>
+  <div class="header-sub">Cuando el <em>signo</em> traiciona al <em>diseñador</em></div>
+</header>
+
+<div class="student-bar">
+  <div class="student-card">
+    <div class="student-avatar">🎓</div>
+    <div class="s-info">
+      <div class="s-label">◆ Estudiante registrado</div>
+      <div class="s-name" id="displayName">—</div>
+      <div class="s-email" id="displayEmail">—</div>
+    </div>
+    <div class="student-meta">Semiótica Visual · Actividad 1</div>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- TEORÍA -->
+  <div class="theory-block">
+    <div class="tag">◆ Marco conceptual — Peirce</div>
+    <h2>El Signo y la Semiosis</h2>
+    <p>En la semiótica de Peirce, <strong style="color:var(--blanco)">un signo es algo que está en lugar de otra cosa para alguien, en algún aspecto o carácter.</strong> Esta relación es <em>triádica</em>: involucra tres elementos inseparables.</p>
+    <div class="triadic-legend">
+      <div class="tleg tleg-r"><div class="tleg-dot dot-r"></div>R — Representamen: forma material del signo</div>
+      <div class="tleg tleg-oi"><div class="tleg-dot dot-oi"></div>OI — Objeto intencional: lo que el diseñador quiso decir</div>
+      <div class="tleg tleg-oe"><div class="tleg-dot dot-oe"></div>OE — Objeto emergente: lo que el intérprete realmente ve</div>
+    </div>
+    <p style="margin-top:14px;">Los <strong style="color:var(--blanco)">pulsadores sobre cada imagen</strong> señalan exactamente dónde se ubica cada elemento de la tríada. Pasa el cursor sobre cada punto para leer el análisis semiótico.</p>
+    <div class="peirce-grid">
+      <div class="peirce-card"><div class="pc-icon">🖼️</div><h4>Ícono</h4><p>Relación basada en la <strong>semejanza o parecido</strong> con el objeto representado.</p><div class="pc-ex">EJ: Retratos · Mapas · Pictogramas figurativos</div></div>
+      <div class="peirce-card"><div class="pc-icon">👣</div><h4>Índice</h4><p>Relación basada en una <strong>conexión causal o de contigüidad</strong> con el objeto.</p><div class="pc-ex">EJ: Humo (fuego) · Huella (persona) · Termómetro</div></div>
+      <div class="peirce-card"><div class="pc-icon">🏳️</div><h4>Símbolo</h4><p>Relación basada en una <strong>convención o acuerdo cultural</strong> arbitrario.</p><div class="pc-ex">EJ: Palabras · Banderas · Logotipos convencionales</div></div>
+    </div>
+  </div>
+
+  <!-- SCORE -->
+  <div class="score-bar-wrap">
+    <div class="score-label">◆ Puntaje acumulado</div>
+    <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
+    <div class="score-num" id="scoreNum">0 / 9</div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CASO 1: KIDS EXCHANGE
+  ══════════════════════════════════════ -->
+  <div class="logo-case">
+    <div class="case-header">
+      <div class="case-num">01</div>
+      <div class="case-titles">
+        <h2>Kids Exchange</h2>
+        <div class="case-sub">"Esto es lo que pasa cuando no respetas la separación de las palabras en un logotipo."</div>
+      </div>
+    </div>
+    <div class="case-body">
+
+      <!-- IMAGEN + HOTSPOTS -->
+      <div class="img-zone">
+        <div class="img-frame">
+          <img src="KidsExchange.png" alt="Kids Exchange logo">
+
+          <!-- R: toda la tipografía continua -->
+          <div class="hs hs-r tip-down" style="top:27%; left:50%;">
+            <div class="hs-core">R</div>
+            <div class="hs-tip tip-r">
+              <div class="tip-tag">◆ Representamen</div>
+              <h5>Bloque tipográfico continuo</h5>
+              <p>Las letras de colores forman una única cadena visual sin separación entre palabras: <em>KIDSEXCHANGE</em> como un bloque indiviso. Esta es la forma material del signo.</p>
+            </div>
+          </div>
+
+          <!-- OI: segmento "Kids" -->
+          <div class="hs hs-oi tip-right" style="top:27%; left:14%;">
+            <div class="hs-core">OI</div>
+            <div class="hs-tip tip-oi">
+              <div class="tip-tag">◆ Objeto Intencional</div>
+              <h5>Tienda de intercambio infantil</h5>
+              <p>El diseñador quiso representar <em>Kids + Exchange</em>: un negocio de ropa y artículos para niños de segunda mano. El objeto real es claro e inocente.</p>
+            </div>
+          </div>
+
+          <!-- OE: zona de ruptura silábica -->
+          <div class="hs hs-oe tip-down" style="top:60%; left:52%;">
+            <div class="hs-core">OE</div>
+            <div class="hs-tip tip-oe">
+              <div class="tip-tag">◆ Objeto Emergente</div>
+              <h5>Segmentación: "KIDS·SEX·CHANGE"</h5>
+              <p>Sin separación visual, el intérprete puede leer involuntariamente <em>"KIDS EX CHANGE"</em> o peor, <em>"KIDS SEX CHANGE"</em>. Este objeto emergente eclipsa completamente al intencional.</p>
+            </div>
+          </div>
+
+          <!-- N: nombre debajo -->
+          <div class="hs hs-n" style="top:78%; left:50%;">
+            <div class="hs-core" style="font-size:.45rem;">NOM</div>
+            <div class="hs-tip tip-n">
+              <div class="tip-tag">◆ Nombre del Logo</div>
+              <h5>Kids Exchange</h5>
+              <p>Nombre oficial de la tienda. Funciona como <strong style="color:var(--azul3)">símbolo</strong> peirceano: la relación con el negocio es arbitraria y convencional, no icónica ni causal.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="img-legend">
+          <div class="il"><div class="il-dot" style="background:var(--azul3)"></div>R = Representamen</div>
+          <div class="il"><div class="il-dot" style="background:var(--verde2)"></div>OI = Obj. Intencional</div>
+          <div class="il"><div class="il-dot" style="background:var(--oro2)"></div>OE = Obj. Emergente</div>
+          <div class="il"><div class="il-dot" style="background:rgba(238,244,250,.38)"></div>NOM = Nombre</div>
+        </div>
+      </div>
+
+      <!-- ANÁLISIS -->
+      <div class="analysis-panel">
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">◆ Relación triádica</div>
+          <div class="triadic-row">
+            <div class="ti"><div class="ti-label ti-r">🔵 Representamen</div><div class="ti-val">Bloque tipográfico continuo en colores infantiles. Las letras sin separación visual crean una única unidad perceptiva: KIDSEXCHANGE.</div></div>
+            <div class="ti"><div class="ti-label ti-oi">🟢 Obj. Intencional</div><div class="ti-val">Tienda de ropa y artículos infantiles de segunda mano. <em>Kids + Exchange</em> = intercambio para niños. Objeto completamente inocente.</div></div>
+            <div class="ti"><div class="ti-label ti-oe">🟡 Obj. Emergente</div><div class="ti-val">Sin separación, el intérprete puede leer <em>"KIDS [SEX] CHANGE"</em>. Este objeto emergente obsceno eclipsa al intencional y destruye la credibilidad.</div></div>
+            <div class="ti"><div class="ti-label ti-in">⬜ Interpretante</div><div class="ti-val">Choque cognitivo inmediato: risa o rechazo. La marca queda irreversiblemente asociada a una connotación que le impide ser tomada en serio.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">◆ Clasificación Peirce</div>
+          <div class="ptags">
+            <span class="ptag ptag-s">Símbolo — nombre convencional</span>
+            <span class="ptag ptag-x">Índice — segmentación no controlada</span>
+          </div>
+          <p style="font-size:.75rem;color:rgba(238,244,250,.46);margin-top:10px;line-height:1.66;">El nombre es un <strong style="color:var(--azul3)">símbolo</strong>: sin parecido ni conexión causal con niños. La crisis ocurre porque la ausencia de separación tipográfica actúa como un <strong style="color:var(--oro2)">índice accidental</strong> de una segmentación léxica alternativa que el diseñador no controló.</p>
+        </div>
+        <div class="quiz-block">
+          <div class="q-title">◆ Preguntas de comprensión — Caso 01</div>
+          <div class="quiz-question" id="q1">
+            <div class="quiz-q-num">Pregunta 01 · Cerrada</div>
+            <div class="quiz-q-text">¿Por qué el logo de Kids Exchange genera una doble lectura no intencionada según la semiótica de Peirce?</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="1" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>Porque los colores del logo son inapropiados para una tienda infantil.</div>
+              <div class="quiz-opt" data-q="1" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">B</span>Porque el representamen tipográfico continuo permite una segunda segmentación léxica que activa un objeto emergente no intencionado.</div>
+              <div class="quiz-opt" data-q="1" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">C</span>Porque el nombre "Exchange" tiene connotaciones negativas por convención cultural.</div>
+              <div class="quiz-opt" data-q="1" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>Porque el logotipo no usa ningún ícono figurativo que refuerce la identidad visual.</div>
+            </div>
+            <div class="quiz-feedback" id="fb1"></div>
+          </div>
+          <div class="quiz-question" id="q2">
+            <div class="quiz-q-num">Pregunta 02 · Cerrada</div>
+            <div class="quiz-q-text">El nombre "Kids Exchange" funciona según Peirce principalmente como un signo de tipo:</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="2" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>Ícono, porque los colores se parecen a juguetes infantiles.</div>
+              <div class="quiz-opt" data-q="2" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">B</span>Índice, porque indica causalmente la ubicación de la tienda.</div>
+              <div class="quiz-opt" data-q="2" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">C</span>Símbolo, porque su relación con el objeto se basa en una convención lingüística arbitraria.</div>
+              <div class="quiz-opt" data-q="2" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>Símbolo e ícono a la vez, porque el nombre describe visualmente a los niños.</div>
+            </div>
+            <div class="quiz-feedback" id="fb2"></div>
+          </div>
+          <div class="quiz-question" id="q3">
+            <div class="quiz-q-num">Pregunta 03 · Cerrada</div>
+            <div class="quiz-q-text">¿Qué elemento del sistema triádico falla y causa la crisis comunicativa?</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="3" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>El objeto, porque la tienda infantil no existe realmente.</div>
+              <div class="quiz-opt" data-q="3" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">B</span>El interpretante, porque los clientes no comprenden el inglés.</div>
+              <div class="quiz-opt" data-q="3" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">C</span>El representamen: la tipografía continua no comunica de forma controlada y genera un segundo objeto emergente indeseado.</div>
+              <div class="quiz-opt" data-q="3" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>La semiosis, porque el signo no produce ningún efecto en el intérprete.</div>
+            </div>
+            <div class="quiz-feedback" id="fb3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CASO 2: DANCE CLASS
+  ══════════════════════════════════════ -->
+  <div class="logo-case">
+    <div class="case-header">
+      <div class="case-num">02</div>
+      <div class="case-titles">
+        <h2>Junior Jazz Dance Classes</h2>
+        <div class="case-sub">"Este logo ofrece una ilusión óptica similar al de la copa y los dos rostros de Rubin."</div>
+      </div>
+    </div>
+    <div class="case-body">
+      <div class="img-zone">
+        <div class="img-frame">
+          <img src="Dance_Class.png" alt="Junior Jazz Dance Classes">
+
+          <!-- R: las dos figuras -->
+          <div class="hs hs-r tip-right" style="top:64%; left:34%;">
+            <div class="hs-core">R</div>
+            <div class="hs-tip tip-r">
+              <div class="tip-tag">◆ Representamen</div>
+              <h5>Dos figuras danzantes en negro</h5>
+              <p>Pictogramas estilizados de dos cuerpos humanos con postura abierta y siluetas curvas sobre fondo blanco. Esta es la forma material del signo.</p>
+            </div>
+          </div>
+
+          <!-- OI: bailarines -->
+          <div class="hs hs-oi tip-right" style="top:44%; left:20%;">
+            <div class="hs-core">OI</div>
+            <div class="hs-tip tip-oi">
+              <div class="tip-tag">◆ Objeto Intencional</div>
+              <h5>Bailarines de jazz en movimiento</h5>
+              <p>El diseñador quiso representar alegría, dinamismo y la energía del baile. Objeto positivo y festivo, apropiado para una academia infantil.</p>
+            </div>
+          </div>
+
+          <!-- OE: espacio negativo -->
+          <div class="hs hs-oe" style="top:67%; left:50%;">
+            <div class="hs-core">OE</div>
+            <div class="hs-tip tip-oe">
+              <div class="tip-tag">◆ Objeto Emergente</div>
+              <h5>Espacio negativo: ilusión figura-fondo</h5>
+              <p>El hueco entre las figuras activa la ilusión de Rubin: el espacio negativo genera semejanza icónica con una escena sexual. Una vez vista, es imposible ignorarla.</p>
+            </div>
+          </div>
+
+          <!-- N: título del flyer -->
+          <div class="hs hs-n tip-down" style="top:11%; left:50%;">
+            <div class="hs-core" style="font-size:.45rem;">NOM</div>
+            <div class="hs-tip tip-n">
+              <div class="tip-tag">◆ Nombre del Logo</div>
+              <h5>Junior Jazz Dance Classes</h5>
+              <p>Funciona como <strong style="color:var(--azul3)">símbolo</strong> correcto. El error está exclusivamente en el plano icónico-visual de las figuras, no en el nombre.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="img-legend">
+          <div class="il"><div class="il-dot" style="background:var(--azul3)"></div>R = Representamen</div>
+          <div class="il"><div class="il-dot" style="background:var(--verde2)"></div>OI = Obj. Intencional</div>
+          <div class="il"><div class="il-dot" style="background:var(--oro2)"></div>OE = Obj. Emergente</div>
+          <div class="il"><div class="il-dot" style="background:rgba(238,244,250,.38)"></div>NOM = Nombre</div>
+        </div>
+      </div>
+
+      <div class="analysis-panel">
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">◆ Relación triádica</div>
+          <div class="triadic-row">
+            <div class="ti"><div class="ti-label ti-r">🔵 Representamen</div><div class="ti-val">Dos pictogramas humanos estilizados en negro sobre fondo blanco, con siluetas curvas y postura corporal abierta y dinámica.</div></div>
+            <div class="ti"><div class="ti-label ti-oi">🟢 Obj. Intencional</div><div class="ti-val">Bailarines de jazz que expresan alegría y dinamismo. Objeto intencionado positivo y apropiado para el contexto de una academia de baile infantil.</div></div>
+            <div class="ti"><div class="ti-label ti-oe">🟡 Obj. Emergente</div><div class="ti-val">El espacio negativo entre las figuras activa la ilusión figura-fondo de Rubin: emerge una lectura sexual no intencionada. Dos planos icónicos en conflicto simultáneo.</div></div>
+            <div class="ti"><div class="ti-label ti-in">⬜ Interpretante</div><div class="ti-val">El intérprete oscila entre las dos lecturas. Una vez activada la segunda, es imposible desactivarla. El signo queda irreversiblemente contaminado.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">◆ Clasificación Peirce</div>
+          <div class="ptags">
+            <span class="ptag ptag-i">Ícono — semejanza con bailarines</span>
+            <span class="ptag ptag-i">Ícono — espacio negativo no controlado</span>
+          </div>
+          <p style="font-size:.75rem;color:rgba(238,244,250,.46);margin-top:10px;line-height:1.66;">Las figuras son <strong style="color:#90dca8">íconos</strong>: funcionan por semejanza visual. El drama: el <strong style="color:#90dca8">espacio negativo también actúa como ícono</strong> de otro objeto. Dos planos icónicos en conflicto. El diseñador solo consideró uno. Es la "copa de Rubin" aplicada a diseño gráfico.</p>
+        </div>
+        <div class="quiz-block">
+          <div class="q-title">◆ Preguntas de comprensión — Caso 02</div>
+          <div class="quiz-question" id="q4">
+            <div class="quiz-q-num">Pregunta 04 · Cerrada</div>
+            <div class="quiz-q-text">¿Qué tipo de signo según Peirce predomina en las figuras de baile y por qué?</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="4" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>Símbolo, porque los pictogramas son convenciones culturales sin parecido real.</div>
+              <div class="quiz-opt" data-q="4" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">B</span>Ícono, porque las figuras guardan semejanza visual con cuerpos humanos en movimiento de baile.</div>
+              <div class="quiz-opt" data-q="4" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">C</span>Índice, porque señalan causalmente la presencia de una academia de baile.</div>
+              <div class="quiz-opt" data-q="4" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>Índice, porque la postura indica el nivel de habilidad requerido.</div>
+            </div>
+            <div class="quiz-feedback" id="fb4"></div>
+          </div>
+          <div class="quiz-question" id="q5">
+            <div class="quiz-q-num">Pregunta 05 · Cerrada</div>
+            <div class="quiz-q-text">La ilusión figura-fondo provoca que el mismo representamen genere dos objetos distintos. ¿Qué concepto explica mejor este fenómeno?</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="5" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>La dualidad del representamen: existe uno bueno y uno malo.</div>
+              <div class="quiz-opt" data-q="5" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">B</span>La polisemia del signo icónico: un mismo representamen puede remitir a múltiples objetos según cómo el intérprete active la relación figura-fondo.</div>
+              <div class="quiz-opt" data-q="5" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">C</span>La ruptura del objeto: el objeto intencional desaparece al activarse la segunda lectura.</div>
+              <div class="quiz-opt" data-q="5" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>El fallo del interpretante: el espectador no comprende la intención del diseñador.</div>
+            </div>
+            <div class="quiz-feedback" id="fb5"></div>
+          </div>
+          <div class="quiz-question" id="q6">
+            <div class="quiz-q-num">Pregunta 06 · Cerrada</div>
+            <div class="quiz-q-text">Comparado con Kids Exchange, el error de Junior Jazz es diferente porque:</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="6" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>En Junior Jazz el error está en el nombre (simbólico), mientras Kids Exchange falla en lo icónico.</div>
+              <div class="quiz-opt" data-q="6" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">B</span>Ambos casos fallan exactamente de la misma manera.</div>
+              <div class="quiz-opt" data-q="6" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">C</span>Kids Exchange falla a nivel tipográfico-simbólico (separación de palabras); Junior Jazz falla a nivel icónico-visual (espacio negativo no controlado).</div>
+              <div class="quiz-opt" data-q="6" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>Junior Jazz no tiene error real: la doble lectura es intencional.</div>
+            </div>
+            <div class="quiz-feedback" id="fb6"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CASO 3: CLÍNICA DENTAL
+  ══════════════════════════════════════ -->
+  <div class="logo-case">
+    <div class="case-header">
+      <div class="case-num">03</div>
+      <div class="case-titles">
+        <h2>Clínica Dental San Marcelino</h2>
+        <div class="case-sub">"¿Tan difícil era hacer un logo relacionado con los dientes?"</div>
+      </div>
+    </div>
+    <div class="case-body">
+      <div class="img-zone">
+        <div class="img-frame">
+          <img src="Clinica_dental.png" alt="Clínica Dental San Marcelino">
+
+          <!-- R: el círculo con las dos figuras -->
+          <div class="hs hs-r tip-right" style="top:56%; left:21%;">
+            <div class="hs-core">R</div>
+            <div class="hs-tip tip-r">
+              <div class="tip-tag">◆ Representamen</div>
+              <h5>Círculo con dos figuras humanas</h5>
+              <p>Dos siluetas azules dentro de un círculo: una de pie, otra inclinada. Esta es la forma material del signo. El representamen icónico elegido por el diseñador para representar la clínica.</p>
+            </div>
+          </div>
+
+          <!-- OI: dentista + paciente -->
+          <div class="hs hs-oi tip-right" style="top:32%; left:21%;">
+            <div class="hs-core">OI</div>
+            <div class="hs-tip tip-oi">
+              <div class="tip-tag">◆ Objeto Intencional</div>
+              <h5>Dentista atendiendo a un paciente</h5>
+              <p>El diseñador quiso representar la relación profesional entre médico y paciente en el contexto de una consulta odontológica. Objeto claro y legítimo.</p>
+            </div>
+          </div>
+
+          <!-- OE: postura sexual -->
+          <div class="hs hs-oe tip-left" style="top:56%; left:79%;">
+            <div class="hs-core">OE</div>
+            <div class="hs-tip tip-oe">
+              <div class="tip-tag">◆ Objeto Emergente</div>
+              <h5>Postura de connotación sexual</h5>
+              <p>La posición de las figuras actúa como <em>índice</em> de una acción completamente diferente a la atención dental. El objeto emergente eclipsa al intencional y destruye la profesionalidad.</p>
+            </div>
+          </div>
+
+          <!-- N: nombre y teléfono -->
+          <div class="hs hs-n tip-left" style="top:20%; left:79%;">
+            <div class="hs-core" style="font-size:.45rem;">NOM</div>
+            <div class="hs-tip tip-n">
+              <div class="tip-tag">◆ Nombre del Logo</div>
+              <h5>Clínica Dental San Marcelino</h5>
+              <p>Funciona correctamente como <strong style="color:var(--azul3)">símbolo</strong>. El teléfono es un <strong style="color:var(--oro2)">índice</strong> de contacto. El problema está solo en el ícono de las figuras humanas.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="img-legend">
+          <div class="il"><div class="il-dot" style="background:var(--azul3)"></div>R = Representamen</div>
+          <div class="il"><div class="il-dot" style="background:var(--verde2)"></div>OI = Obj. Intencional</div>
+          <div class="il"><div class="il-dot" style="background:var(--oro2)"></div>OE = Obj. Emergente</div>
+          <div class="il"><div class="il-dot" style="background:rgba(238,244,250,.38)"></div>NOM = Nombre</div>
+        </div>
+      </div>
+
+      <div class="analysis-panel">
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">◆ Relación triádica</div>
+          <div class="triadic-row">
+            <div class="ti"><div class="ti-label ti-r">🔵 Representamen</div><div class="ti-val">Dos figuras humanas estilizadas en azul dentro de un círculo: una de pie inclinada hacia la otra en posición comprometedora.</div></div>
+            <div class="ti"><div class="ti-label ti-oi">🟢 Obj. Intencional</div><div class="ti-val">Dentista atendiendo a un paciente: relación clínica y profesional de la consulta odontológica.</div></div>
+            <div class="ti"><div class="ti-label ti-oe">🟡 Obj. Emergente</div><div class="ti-val">La postura actúa como índice de una acción sexual. El objeto emergente eclipsa completamente al intencional y destruye la imagen de la clínica.</div></div>
+            <div class="ti"><div class="ti-label ti-in">⬜ Interpretante</div><div class="ti-val">Incomodidad, burla e incredulidad. El signo genera un interpretante radicalmente opuesto a la seriedad médica que la clínica necesita transmitir.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">◆ Clasificación Peirce</div>
+          <div class="ptags">
+            <span class="ptag ptag-i">Ícono — figuras humanas estilizadas</span>
+            <span class="ptag ptag-x">Índice — postura indica acción</span>
+            <span class="ptag ptag-s">Símbolo — nombre convencional</span>
+          </div>
+          <p style="font-size:.75rem;color:rgba(238,244,250,.46);margin-top:10px;line-height:1.66;">Caso más complejo: los tres tipos de Peirce presentes y en conflicto. Las figuras son <strong style="color:#90dca8">íconos</strong>; la postura es un <strong style="color:var(--oro2)">índice</strong> que señala acción equivocada; el nombre es un <strong style="color:var(--azul3)">símbolo</strong> correcto. Error de origen: elegir figuras humanas en vez de un ícono de diente.</p>
+        </div>
+        <div class="quiz-block">
+          <div class="q-title">◆ Preguntas de comprensión — Caso 03</div>
+          <div class="quiz-question" id="q7">
+            <div class="quiz-q-num">Pregunta 07 · Cerrada</div>
+            <div class="quiz-q-text">¿Qué tipo de signo peirciano es la <span>postura corporal</span> de las figuras y por qué produce el error?</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="7" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>Es un símbolo porque la postura es una convención del sector odontológico.</div>
+              <div class="quiz-opt" data-q="7" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">B</span>Es un índice: señala causalmente una acción, pero esa acción no es la atención dental sino otra completamente distinta y comprometedora.</div>
+              <div class="quiz-opt" data-q="7" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">C</span>Es un ícono porque las figuras se parecen a personas reales en cualquier contexto.</div>
+              <div class="quiz-opt" data-q="7" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>Es un índice correcto: apunta al dentista como figura de autoridad.</div>
+            </div>
+            <div class="quiz-feedback" id="fb7"></div>
+          </div>
+          <div class="quiz-question" id="q8">
+            <div class="quiz-q-num">Pregunta 08 · Cerrada</div>
+            <div class="quiz-q-text">"¿Tan difícil era hacer un logo con los dientes?" señala que el diseñador eligió el <span>código icónico equivocado</span>. En la tríada de Peirce, esto implica:</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="8" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>Que el objeto (cuidado dental) es incorrecto o irrelevante.</div>
+              <div class="quiz-opt" data-q="8" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">B</span>Que el interpretante fue diseñado para generar confusión.</div>
+              <div class="quiz-opt" data-q="8" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">C</span>Que el representamen elegido no guarda relación semejante y controlada con el objeto dental, generando un interpretante inadecuado.</div>
+              <div class="quiz-opt" data-q="8" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>Que el nombre no funciona como símbolo en este contexto cultural.</div>
+            </div>
+            <div class="quiz-feedback" id="fb8"></div>
+          </div>
+          <div class="quiz-question" id="q9">
+            <div class="quiz-q-num">Pregunta 09 · Cerrada</div>
+            <div class="quiz-q-text">¿Cuál de los tres casos <span>combina los tres tipos</span> de signos de Peirce en su falla comunicativa?</div>
+            <div class="quiz-options">
+              <div class="quiz-opt" data-q="9" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">A</span>Kids Exchange, porque combina colores, formas y texto.</div>
+              <div class="quiz-opt" data-q="9" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">B</span>Junior Jazz, porque sus figuras son icónicas, indexicales y simbólicas.</div>
+              <div class="quiz-opt" data-q="9" data-correct="true"  onclick="answerQ(this)"><span class="opt-letter">C</span>Clínica Dental: tiene íconos (figuras), un índice (postura que señala acción) y un símbolo (nombre), y los tres niveles entran en conflicto simultáneo.</div>
+              <div class="quiz-opt" data-q="9" data-correct="false" onclick="answerQ(this)"><span class="opt-letter">D</span>Ninguno: los tres casos son solo fallas simbólicas de nombre.</div>
+            </div>
+            <div class="quiz-feedback" id="fb9"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREGUNTA ABIERTA -->
+  <div class="open-q">
+    <div class="oq-label">◆ Pregunta abierta — Síntesis comparativa</div>
+    <h4>Análisis integrador: los tres casos</h4>
+    <p class="oq-prompt">Observa los pulsadores sobre cada imagen. Usando los conceptos de Peirce (ícono, índice, símbolo, representamen, objeto intencional, objeto emergente e interpretante), compara en qué nivel del sistema triádico se origina la falla en cada caso. ¿Qué tienen en común? ¿En qué se diferencian?</p>
+    <textarea id="openAnswer" placeholder="Escribe tu análisis comparativo aquí. Usa los términos: representamen, objeto intencional, objeto emergente, interpretante, ícono, índice, símbolo..."></textarea>
+    <button class="btn-check-open" onclick="checkOpenAnswer()">→ Ver retroalimentación docente</button>
+    <div class="open-fb" id="openFb"></div>
+  </div>
+
+  <!-- ENVÍO -->
+  <div class="send-section" id="sendSection">
+    <div class="tag">◆ Entregar actividad</div>
+    <h3>Enviar análisis al docente</h3>
+    <div class="send-recipients">
+      <span class="r-label">Destinatarios:</span>
+      <span class="recipient-badge" id="studentEmailBadge">— estudiante —</span>
+      <span class="recipient-badge">docente@utp.edu.pe</span>
+    </div>
+    <div class="send-field"><label>Nombre del estudiante</label><input id="sendName" type="text" readonly style="background:rgba(255,255,255,.015);color:rgba(238,244,250,.38);cursor:default;"></div>
+    <div class="send-field"><label>Correo del estudiante</label><input id="sendEmail" type="text" readonly style="background:rgba(255,255,255,.015);color:rgba(238,244,250,.38);cursor:default;"></div>
+    <div class="send-field"><label>Reflexión personal</label><textarea id="sendNote" placeholder="¿Qué aprendiste sobre la semiótica de Peirce? ¿Cómo aplicarás esto en tu propio trabajo de diseño?"></textarea></div>
+    <button class="btn-send" onclick="sendAnalysis()">✉ Enviar análisis</button>
+    <div class="send-status" id="sendStatus"></div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Docente: Mg Mario Quiroz · Curso: Semiótica de la Imagen · 2026 · Semana 9</p>
+</footer>
+
+<script>
+let studentName = "", studentEmail = "";
+function registerStudent() {
+  const n = document.getElementById("regName").value.trim();
+  const e = document.getElementById("regEmail").value.trim();
+  if (!n) { showRegError("Por favor ingresa tu nombre completo."); return; }
+  if (!e || !/^[^@]+@[^@]+\.[^@]+$/.test(e)) { showRegError("Ingresa un correo electrónico válido."); return; }
+  studentName = n; studentEmail = e;
+  document.getElementById("displayName").textContent  = n;
+  document.getElementById("displayEmail").textContent = e;
+  document.getElementById("sendName").value  = n;
+  document.getElementById("sendEmail").value = e;
+  document.getElementById("studentEmailBadge").textContent = e;
+  const m = document.getElementById("regModal");
+  m.style.opacity = "0"; m.style.transition = "opacity 0.3s";
+  setTimeout(() => { m.style.display = "none"; }, 300);
+}
+function showRegError(msg) {
+  const e = document.getElementById("regError");
+  e.textContent = msg; e.style.display = "block";
+  setTimeout(() => { e.style.display = "none"; }, 3500);
+}
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Enter" && document.getElementById("regModal").style.display !== "none") registerStudent();
+});
+
+const feedbacks = {
+  1: { ok:"✓ Correcto. El representamen tipográfico continuo activa una segunda segmentación léxica que el diseñador no previó. La forma material del signo —la tipografía sin separación— genera un objeto emergente obsceno con su propio interpretante. El signo no controla cómo el intérprete lo segmenta.", fail:"✗ La falla no está en los colores ni en el idioma. Está en el representamen: la continuidad tipográfica sin separación visual permite al intérprete activar una segunda lectura simbólica igualmente válida pero de objeto muy distinto y dañino para la marca." },
+  2: { ok:"✓ Exacto. El nombre es un símbolo puro: no hay parecido visual con niños ni conexión causal. Funciona porque existe una convención lingüística arbitraria. La crisis ocurre cuando el representamen tipográfico permite otra segmentación simbólica con objeto radicalmente distinto.", fail:"✗ El nombre es un símbolo en el sentido peirciano: relación arbitraria y convencional entre significante y significado. La falla no está en el nombre como símbolo lingüístico, sino en el representamen tipográfico que no separa correctamente los tres símbolos del nombre." },
+  3: { ok:"✓ Muy bien. El representamen es el punto de falla. La tipografía continua genera un segundo objeto emergente indeseado. El objeto intencional y el interpretante buscado estaban correctamente definidos; el problema es que la forma material del signo no los comunica de manera controlada y unívoca.", fail:"✗ El objeto existe y la semiosis produce efectos (demasiado efectivamente). Lo que falla es el representamen: la forma material que abre la puerta a un segundo objeto y un segundo interpretante. El representamen es el punto de entrada del signo; si no está controlado, todo el sistema colapsa." },
+  4: { ok:"✓ Correcto. Las figuras son íconos porque su eficacia depende de la semejanza visual con cuerpos humanos en movimiento. Precisamente por ser íconos, el espacio negativo entre ellas también puede generar semejanza con otro objeto completamente distinto. Esta es la trampa del signo icónico.", fail:"✗ Los pictogramas de baile son íconos: funcionan porque se parecen a cuerpos en movimiento. No son símbolos (no son arbitrarios) ni índices (no hay causalidad física). El carácter icónico es exactamente lo que hace que la falla sea posible: cualquier semejanza no controlada también se activa." },
+  5: { ok:"✓ Excelente. La polisemia del signo icónico es el concepto clave: un mismo representamen visual puede guardar semejanza con más de un objeto. El diseñador proyectó un objeto; la percepción gestáltica del intérprete encontró otro. La semiosis es incontrolable cuando el representamen no está suficientemente codificado.", fail:"✗ No hay un 'representamen bueno y uno malo': hay un solo representamen con múltiples posibilidades icónicas. La polisemia del signo icónico significa que la forma visual puede guardar semejanza con varios objetos a la vez. El intérprete no puede desactivar voluntariamente una lectura una vez activada." },
+  6: { ok:"✓ Preciso. Identificar en qué nivel del sistema triádico opera cada falla es fundamental para proponer soluciones de diseño correctas. Kids Exchange: nivel tipográfico-simbólico. Junior Jazz: nivel icónico-visual. Dos fallas distintas en dos tipos peircianos distintos.", fail:"✗ Los casos fallan en niveles diferentes del sistema. Kids Exchange falla en la codificación tipográfica de un símbolo (sin separación entre palabras). Junior Jazz falla en el control del plano icónico visual (espacio negativo que genera segundo objeto icónico). Son fallas distintas que requieren soluciones distintas." },
+  7: { ok:"✓ Correcto. La postura es un índice porque señala causalmente qué está haciendo un cuerpo. No se parece al objeto (no es icónica de la odontología) ni es una convención arbitraria (no es simbólica): señala directamente una acción en curso. Y esa acción no es consulta dental.", fail:"✗ La postura no es símbolo (no hay convención cultural que la asocie a odontología) ni simplemente ícono de un dentista. Es un índice: señala causalmente la acción que los cuerpos están realizando. Y esa acción señalada no es una consulta dental. El índice tiene potencia perceptual directa y sin filtros." },
+  8: { ok:"✓ Muy bien. El error de origen es la selección del representamen: figuras humanas en lugar de un ícono de diente. Cuando el representamen guarda más semejanza con un objeto no deseado que con el intencional, el interpretante generado es el equivocado. Un cambio simple en el tipo de signo habría evitado toda la crisis.", fail:"✗ El objeto (cuidado dental) es correcto. El error está en la selección del representamen: las figuras humanas en esa postura generan semejanza con un objeto distinto. La relación representamen-objeto debe ser precisa y controlada. La solución semiótica era simple: representar un diente en lugar de personas." },
+  9: { ok:"✓ Exacto. La Clínica Dental moviliza los tres tipos peircianos simultáneamente: íconos (figuras), índice (postura) y símbolo (nombre). Kids Exchange opera principalmente en lo simbólico-tipográfico; Junior Jazz en lo icónico-gestáltico. La Clínica Dental es el caso semiótico más complejo y rico para el análisis.", fail:"✗ Kids Exchange opera en lo simbólico (nombre convencional cuyo representamen tipográfico falla). Junior Jazz opera en lo icónico (espacio negativo). La Clínica Dental activa los tres planos simultáneamente: íconos (figuras), índice (postura que señala acción) y símbolo (nombre). Esta complejidad la hace el caso más completo." }
+};
+
+let score = 0, answered = new Array(10).fill(false);
+function answerQ(el) {
+  const q = parseInt(el.dataset.q);
+  if (answered[q]) return;
+  answered[q] = true;
+  const isCorrect = el.dataset.correct === "true";
+  document.querySelectorAll(`.quiz-opt[data-q="${q}"]`).forEach(o => {
+    if (o.dataset.correct === "true") o.classList.add("correct");
+    else if (o === el && !isCorrect) o.classList.add("incorrect");
+    else o.classList.add("disabled");
+  });
+  const fb = document.getElementById("fb"+q);
+  fb.textContent = isCorrect ? feedbacks[q].ok : feedbacks[q].fail;
+  fb.className = "quiz-feedback show " + (isCorrect ? "ok" : "fail");
+  document.getElementById("q"+q).classList.add("answered");
+  if (isCorrect) score++;
+  document.getElementById("scoreFill").style.width = (score/9*100)+"%";
+  document.getElementById("scoreNum").textContent  = score+" / 9";
+}
+
+function checkOpenAnswer() {
+  const val = document.getElementById("openAnswer").value.trim();
+  const fb  = document.getElementById("openFb");
+  if (!val || val.length < 40) {
+    fb.className = "open-fb show";
+    fb.innerHTML = '<div class="fb-title">◆ Aviso</div><p>Escribe un análisis más desarrollado antes de ver la retroalimentación. Usa los conceptos: representamen, objeto intencional, objeto emergente, interpretante, ícono, índice, símbolo.</p>';
+    return;
+  }
+  fb.className = "open-fb show";
+  fb.innerHTML = `<div class="fb-title">◆ Retroalimentación docente</div>
+<p>Los tres logotipos comparten un error fundamental: el <strong style="color:var(--blanco)">representamen no está controlado</strong> y genera un interpretante que destruye la identidad de marca. Sin embargo, cada caso opera en un nivel distinto del sistema triádico:</p><br>
+<p><strong style="color:var(--azul3)">01 · Kids Exchange →</strong> Falla a nivel <em>simbólico-tipográfico</em>. El nombre es un símbolo correcto, pero sin separación visual, el representamen tipográfico activa una segunda segmentación que genera un objeto emergente obsceno. La falla es del representamen material.</p><br>
+<p><strong style="color:var(--azul3)">02 · Junior Jazz →</strong> Falla a nivel <em>icónico-gestáltico</em>. El espacio negativo entre las figuras —que también es representamen— genera semejanza con un objeto no deseado. Dos planos icónicos en conflicto: el de la figura y el del fondo. El diseñador solo consideró uno.</p><br>
+<p><strong style="color:var(--azul3)">03 · Clínica Dental →</strong> Falla a nivel <em>indicial</em>. La postura actúa como índice de una acción equivocada. Además, hay un error de selección icónica de origen: figuras humanas en lugar de un ícono de diente. El representamen nunca fue el adecuado.</p><br>
+<p><strong style="color:var(--blanco)">Lo que los tres comparten:</strong> el diseñador gestionó solo el objeto intencional y nunca anticipó los interpretantes que el representamen generaría en el intérprete real. <em>El signo no controla su lectura: el intérprete tiene la última palabra.</em></p>`;
+}
+
+function sendAnalysis() {
+  if (!studentName || !studentEmail) { showStatus("⚠ Primero debes registrarte.", false); return; }
+  const scoreText = document.getElementById("scoreNum").textContent;
+  const note = document.getElementById("sendNote").value.trim();
+  const openAns = document.getElementById("openAnswer").value.trim();
+  const subject = encodeURIComponent("Semiótica Visual — Logos con Doble Lectura | " + studentName);
+  const body = encodeURIComponent(
+    "SEMIÓTICA VISUAL — LOGOS CON DOBLE LECTURA\n=============================================\n\n" +
+    "ESTUDIANTE: " + studentName + "\nCORREO: " + studentEmail + "\nPUNTAJE: " + scoreText + "\n\n" +
+    "CASOS (pulsadores sobre imagen):\n" +
+    "01 Kids Exchange    R: Bloque tipográfico continuo | OI: Tienda infantil | OE: Lectura KIDS·SEX·CHANGE\n" +
+    "02 Junior Jazz      R: Figuras danzantes | OI: Bailarines | OE: Espacio negativo figura-fondo\n" +
+    "03 Clínica Dental   R: Figuras en círculo | OI: Dentista-paciente | OE: Postura de connotación sexual\n\n" +
+    (openAns ? "ANÁLISIS INTEGRADOR:\n" + openAns + "\n\n" : "") +
+    (note ? "REFLEXIÓN:\n" + note + "\n\n" : "") +
+    "Actividad interactiva de Semiótica Visual · UTP"
+  );
+  window.location.href = "mailto:docente@utp.edu.pe?cc=" + encodeURIComponent(studentEmail) + "&subject=" + subject + "&body=" + body;
+  showStatus("✓ Se abrió tu cliente de correo. Verifica los destinatarios y presiona enviar.", true);
+}
+
+function showStatus(msg, ok) {
+  const s = document.getElementById("sendStatus");
+  s.textContent = msg; s.className = "send-status " + (ok ? "ok" : "fail");
+  setTimeout(() => { s.style.display="none"; s.className="send-status"; }, 6000);
+}
+</script>
+</body>
+</html>
